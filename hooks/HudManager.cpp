@@ -38,12 +38,6 @@ void SetHoverStateBasedColors(Transform* transform, Color col, bool capitalizeBa
 
     if (inactiveSprite != NULL)
         SpriteRenderer_set_color(inactiveSprite, col, NULL);
-
-    /*if (activeSprite != NULL)
-        SpriteRenderer_set_color(activeSprite, col, NULL);
-
-    if (selectedSprite != NULL)
-        SpriteRenderer_set_color(selectedSprite, col, NULL);*/
 }
 
 void ChangeOtherHudObjectColors(HudManager* hudManager, Color col) {
@@ -309,6 +303,14 @@ void dVersionShower_Start(VersionShower* __this, MethodInfo* method) {
 
 void dPingTracker_Update(PingTracker* __this, MethodInfo* method) {
     if (State.ShowHookLogs) Log.HookDebug("Hook dPingTracker_Update executed", false);
+
+    // === ПРИНУДИТЕЛЬНАЯ ЗАМЕНА ТЕКСТА В ГЛАВНОМ МЕНЮ ===
+    if (State.CurrentScene == "MainMenu" && State.versionShowerTMP != nullptr && !State.HideWatermark) {
+        std::string customText = std::format("{} • <#ff006c>CoreTools</color> by <#ef0143>Wldv</color>", State.versionShowerDefaultText);
+        app::TMP_Text_set_text(State.versionShowerTMP, convert_to_string(customText), nullptr);
+    }
+    // ===================================================
+
     __this->fields.gamePos.x = 0.f, __this->fields.lobbyPos.x = 0.f;
     bool isFreeplay = ((InnerNetClient*)(*Game::pAmongUsClient))->fields.NetworkMode == NetworkModes__Enum::FreePlay;
     app::PingTracker_Update(__this, method);
@@ -379,7 +381,6 @@ void dPingTracker_Update(PingTracker* __this, MethodInfo* method) {
                 (IsHost() ? (sep + "You are Host") : std::format("{}Host: {}", sep, GetHostUsername(true))) : "";
             std::string voteKicksText = (State.ShowVoteKicks && State.VoteKicks > 0) ? std::format("{}Vote Kicks: {}", sep, State.VoteKicks) : "";
             
-            // ===== ТУТ МЫ ПОМЕНЯЛИ ТЕКСТ =====
             std::string sickoText = "";
             std::string goatText = "";
             if (!State.HideWatermark) {
@@ -510,7 +511,6 @@ void* dShhhBehaviour_PlayAnimation(ShhhBehaviour* __this, MethodInfo* method) {
             }
         }
 
-        // НОВОЕ ОТ РАЗРАБОТЧИКОВ: Авто-установка фейковой роли
         if (State.AutoFakeRole) {
             if (!State.SafeMode) State.rpcQueue.push(new RpcSetRole(*Game::pLocalPlayer, (RoleTypes__Enum)State.FakeRole));
         }
@@ -572,7 +572,6 @@ void dProgressTracker_FixedUpdate(ProgressTracker* __this, MethodInfo* method) {
     SpriteRenderer_set_color(bgSprite, ptCol, NULL);
 }
 
-// НОВОЕ ОТ РАЗРАБОТЧИКОВ: Перекраска панели заданий в темный цвет
 void dTaskPanelBehaviour_Update(TaskPanelBehaviour* __this, MethodInfo* method) {
     if (State.ShowHookLogs) Log.HookDebug("Hook dTaskPanelBehaviour_Update executed", false);
     TaskPanelBehaviour_Update(__this, method);
